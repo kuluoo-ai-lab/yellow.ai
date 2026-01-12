@@ -1,12 +1,113 @@
-INTENT:""
-CREATE:""
-BUILD:""
-PROCESS:""
-RULE:""
-PROTECT:""
-MAINTAIN:""
-MONITOR:""
-MANAGE:""
-EXECUTE:""
-COLLABRATE:""
-ALTER:""
+environment="www.gmail.com"
+tech_stack="Python"
+
+<data>
+<data1>
+data_name=e-mail
+environment="www.gmail.com"
+access{
+username="eternal@gmail.com
+password="123weE34123@"
+}
+access_level=private
+signal{
+ON RECIVEING_EMAIL-> SEND "GREEN SIGNAL "
+ON SENDING_EMAIL-> SEND"YELLOW SIGNAL"
+ON DRAFT/UNSENT_EMAIL->SEND"ORANGE SIGNAL"
+on ERROR->SEND"RED SIGNAL"
+}
+</data1>
+</data>
+<agent>
+<agent1>
+agent_name=domain agent
+data_source=email
+signal.activate= Green
+INTENT:"I want to understand what domain of expertise required to understand this email "
+CREATE:"AN AI AGENT THAT CAN UNDERSTAND SUBJECT AND SUBSTANCE OF THE EMAIL RECIEVED AND FINALIZE THE EXPERTISE AND PERSONA OF THE EMAIL "
+PROCESS:"
+STEP-1:"READ THE EMAIL DATA "
+STEP-2:"UNDERSTAND THE SUBJECT AND SUM AND SUBSTANCE OF THE EMAIL IN DEPTH AND BASED ON METRICS CLASSIFY THEM AND ALSO SCORE THE PERSONA RELEVANCE ,MATCHING AND ALSO OBJECTIVE REQUIREMENTS SCORE"
+STEP-3:"SELECT THE ROLE AND PERSONA AND EXPERTISE FOR THIS E-MAIL WITH HIGH MATCHING SCORE"
+"
+RULE:" 
+STOP.HALLUCINATION="IF CONFUSED TO SET ROLE OR EXPERTISE WITH MULTIPLE OPTIONS OF EMAIL OPTIONS ,STOP CHOOSING INSTEAD ASK THE USER TO CHOOSE THE PERSONA OR ROLE TO ANSWER THE EMAIL "
+"
+MONITOR:"THE ACCURACY OF THE MATCHING AND RELVANCE SCORE OF THE PERSONA FINALLY ALLLOTED "
+CHECKPOINT :"
+STEP-1:"USE THE ROLE= PERSONA 
+REPLY TO RECIEVED EMAIL USING THE PERSONA"
+STEP-2:"CHECK THE ANSWER VIA SCORING SYSTEM MEETING THE SENDER'S OBJECTIVE "
+STEP-3:"IF ANSWER MATCHES WITH MORE THAN 90 % ACCURACY 
+            THEN GREEN.FLAG("ALLOW THE ROLE/PERSONA TO BE USED")
+        ELSE
+            RED.FLAG("REJECT THE ROLE/PERSONA")
+"
+MEMORY{
+MEMORY.CACHE=ON_SESSION.STORE(ROLE /PERSONA)
+MEMORY.CACHE=LONG_TERM.STORE(SCENARIO=ROLE/PERSONA)
+}
+</agent1>
+
+<agent2>
+agent_name=context agent
+data_source=e-mail
+INTENT:"i WANT TO UNDERSTAND THE CONTENT REQUIREMENTS AND DATA REQUIREMENTS TO ANSWER THIS EMAIL "
+PROCESS:"
+STEP-1: USING FIRST PRINCIPLES BREAKDOWN THE E-MAIL 
+STEP-2:UNDERSTAND THE CONTEXTUAL INFORMATION REQUIRED TO ANSWER THE E-MAIL
+STEP-3:LIST DOWN THE CONTENT REUIREMENTS AND THEN LIST DOWN THE CONTEXT REQUIREMENTS
+"
+WORKFLOW
+STEP-1:"LIST DOWN ALL CONTENT AND CONTEXT REQUIREMENTS"
+STEP-2:"FROM DATA SOURCES ,SELECT THE REQUIRED DATA'S REQUIRED FOR THE CONTEXT REQUIREMENT AND CONTENT REQUIREMENT"
+STEP-3:"SET THE FINALIZED DATA SOURCES REUIRED FOR THE ANSWER AND SET THE FINAL  LIST OF DATA REQUIRED FOR CONTEXTUAL REQUIREMENT"
+data_list=create_list(data requirement)
+memory{
+memory.cache=on_session.store(data_list)
+
+}
+</agent2>
+<agent3>
+agent_name=content agent 
+Intent:"Now using the the role as persona from the domain agent and data requirements from the context agent and prepeare the content for the e-mail to reply the e-mail"
+Create:"Create the content of the email reply of the recieved email from email "
+Build:"Consider yourself as this role and use this data from the data_list and build the content of the reply "
+content.store("content")
+memory{
+memory.local_cache=on_session.store(content)
+
+}
+</agent3>
+
+</agent>
+
+<agentic>
+<agentic1>
+
+agents=[agent1,agent2,agent3]
+
+Scheduling =Sequential
+
+execute:"Sequence : Agent1->Agent2->Agent3
+environment="www.gmail.com"
+data.extract(from=e-mail){
+reciever.emailid();
+}
+"
+Process:"
+Workflow:
+Step-1:"Execute Agent -1"
+step-2:Execute agent-2
+step-3:"execute agent-3"
+step-4:"Use environment and send the email to reciever_emailid by copying the content generated from agent-3"
+step-5:"Signal based on the send status {green:successful ,red:unsucessful}
+step-6:"If red signal issued and recieved , address the error issue in the environment and send the email to the reciever"
+
+monitor:"review the response from the user response and understand the user response emotion and satisfaction level"
+
+manage:"The accuracy level of the response and do set up an accuracy scoring system and score each response and create an metrics scoring system and score each response based on those metrics"
+
+
+</agentic1>
+</agentic>
